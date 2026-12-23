@@ -216,6 +216,23 @@ def calls():
     save_calls(id_file.read_text().strip() if id_file.exists() else input("Agent ID: ").strip(), bolna_key())
 
 
+def save_recordings(found, key):
+    """Download each voice call's audio once. private/ is ignored by git."""
+    folder = PRIVATE / "recordings"
+    folder.mkdir(exist_ok=True)
+    for e in found:
+        url, target = (e.get("telephony_data") or {}).get("recording_url") or "", folder / f"{e['id']}.audio"
+        if target.exists() or not url.startswith("https://api.bolna.ai/"):  # the key goes to Bolna only
+            continue
+        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": "airtel-voice-ai"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                target.write_bytes(r.read())
+        except OSError as err:
+            print(f"Recording {e['id'][:8]} not saved: {err}")
+    print(f"{len(list(folder.glob('*.audio')))} recordings on this laptop.")
+
+
 def save_calls(agent_id, key):
     code, result = request(f"{BOLNA}/{agent_id}/executions?page_size=50&page_number=1", key=key)
     if code != 200:
@@ -227,6 +244,7 @@ def save_calls(agent_id, key):
     # Full transcripts stay in private/, which git ignores.
     (PRIVATE / "calls.json").write_text(json.dumps([{"call": e, "debug_status": c, "debug": d} for e, (c, d) in zip(found, details)],
                                                    indent=1, ensure_ascii=False), encoding="utf-8")
+    save_recordings(found, key)
     rows, every = [], []
     for e, (code, d) in zip(found, details):
         delays = reply_delays((d.get("progression") or {}).get("turns")) if code == 200 else []
