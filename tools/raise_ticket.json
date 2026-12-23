@@ -7,7 +7,7 @@
     "properties": {
       "mobile": {
         "type": "string",
-        "description": "The verified 10-digit mobile number."
+        "description": "Registered mobile number as exactly 10 single digits joined by hyphens, in the order read back to the caller. Example: 9-8-0-0-0-0-0-4-1-6. Count 10 digits before sending. Repeated zeros must all be there. No +91."
       },
       "issue": {
         "type": "string",
