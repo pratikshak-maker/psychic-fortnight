@@ -10,6 +10,7 @@ If pasting does not work there, copy the key and add --clipboard to the command.
 """
 import csv, getpass, json, re, shutil, statistics, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -224,12 +225,14 @@ def save_recordings(found, key):
         url, target = (e.get("telephony_data") or {}).get("recording_url") or "", folder / f"{e['id']}.audio"
         if target.exists() or not url.startswith("https://api.bolna.ai/"):  # the key goes to Bolna only
             continue
-        req = urllib.request.Request(url, headers={"Authorization": f"Bearer {key}", "User-Agent": "airtel-voice-ai"})
+        req = urllib.request.Request(url, headers={"User-Agent": "airtel-voice-ai"})
+        req.add_unredirected_header("Authorization", f"Bearer {key}")  # Bolna redirects to file storage, which must not get the key
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 target.write_bytes(r.read())
         except OSError as err:
-            print(f"Recording {e['id'][:8]} not saved: {err}")
+            why = err.read(200).decode(errors="replace") if isinstance(err, urllib.error.HTTPError) else ""
+            print(f"Recording {e['id'][:8]} not saved: {err} {why}")
     print(f"{len(list(folder.glob('*.audio')))} recordings on this laptop.")
 
 
@@ -255,7 +258,8 @@ def save_calls(agent_id, key):
         csv.writer(f).writerows([["call_id", "created_at", "status", "seconds", "bolna_total_cost", "turns_measured",
                                   "reply_delay_median_ms", "reply_delay_worst_ms"], *rows])
     failed = sum(code != 200 for code, _ in details)
-    print(f"{len(found)} calls saved." + (f" {failed} had no debug data." if failed else ""))
+    newest = max((datetime.fromisoformat(e["created_at"]) for e in found if e.get("created_at")), default=None)
+    print(f"{len(found)} calls saved." + (f" Newest call: {newest.astimezone():%H:%M}." if newest else "") + (f" {failed} had no debug data." if failed else ""))
     if every:
         print(f"Reply delay per turn: median {statistics.median(every):.0f} ms, worst {max(every)} ms, {len(every)} turns")
 
