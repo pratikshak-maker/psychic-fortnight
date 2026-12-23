@@ -183,7 +183,7 @@ box(s, .6, 5.95, 12.07, .7, "At any point: caller asks for a human, or a tool fa
 # 6 Under the hood
 s = slide("Managed parts on Bolna, with no extra server to run",
           "GPT-4.1 was chosen for tool calling at low temperature. Bolna says gpt-4.1-mini stops working on 31 December 2026, so it was avoided.")
-row = [("Caller", "Web or phone"), ("Speech to text", "Sarvam saaras:v4"), ("LLM", "OpenAI GPT-4.1"), ("Text to speech", "Sarvam bulbul:v3")]
+row = [("Caller", "Web or phone"), ("Speech to text", "Deepgram Flux"), ("LLM", "OpenAI GPT-4.1"), ("Text to speech", "Sarvam bulbul:v3")]
 nodes = []
 for i, (a, b) in enumerate(row):
     nodes.append(box(s, .6 + i * 3.17, 1.75, 2.6, 1.15, [[(a, True)], [(b, False)]], INK, WHITE, 16))

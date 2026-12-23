@@ -6,7 +6,7 @@ Pratiksha Kudtarkar, Section B. Mock API and mock data.
 
 **In this folder.** System prompt, four tool JSON files (key removed), test log.
 
-**Stack.** Bolna, Sarvam saaras:v4 speech to text, OpenAI GPT-4.1, Sarvam bulbul:v3 voice, Mesa mock API.
+**Stack.** Bolna, Deepgram Flux (Multilingual) speech to text, OpenAI GPT-4.1, Sarvam bulbul:v3 voice, Mesa mock API.
 
 | Measure | Result |
 |---|---|

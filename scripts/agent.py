@@ -23,7 +23,7 @@ CONTRACT = {
     "raise_ticket": ("POST", "tickets", {"mobile", "issue", "priority", "summary"}),
 }
 WELCOME = ("Hello, thank you for calling Airtel Internet Support. I'm your virtual assistant. "
-           "May I have your registered mobile number, please?")
+           "Please tell me your registered 10-digit mobile number.")
 HANGUP = ("End the call only if the assistant has already said goodbye and the caller has nothing more to ask. "
           "Never end it while a question or a tool call is open.")
 
@@ -170,8 +170,10 @@ def payload():
                 "tools_config": {
                     "llm_agent": {"agent_type": "simple_llm_agent", "agent_flow_type": "streaming",
                                   "llm_config": {"provider": "openai", "model": "gpt-4.1", "max_tokens": 200, "temperature": 0.1}},
-                    "transcriber": {"provider": "sarvam", "model": "saaras:v4", "language": "en", "stream": True,
-                                    "encoding": "linear16", "sampling_rate": 16000, "endpointing": 900},
+                    "transcriber": {"provider": "deepgram", "model": "flux-general-multi", "language": "en", "stream": True,
+                                    "encoding": "linear16", "sampling_rate": 16000,
+                                    # Flux judges if the caller has finished: patient mid-number, quick after a full sentence.
+                                    "eot_threshold": 0.9, "eot_timeout_ms": 2000},
                     "synthesizer": {"provider": "sarvam", "stream": True, "buffer_size": 150, "audio_format": "wav",
                                     "provider_config": {"voice": "Ritu", "voice_id": "ritu", "model": "bulbul:v3", "language": "en"}},
                     "input": phone, "output": phone,

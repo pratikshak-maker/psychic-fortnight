@@ -10,7 +10,7 @@ Many "no internet" calls have a simple cause: an area outage, used-up data or a 
 ## How it works
 ```mermaid
 flowchart LR
-  C[Caller] --> S[Speech to text<br/>Sarvam saaras:v4]
+  C[Caller] --> S[Speech to text<br/>Deepgram Flux Multilingual]
   S --> L[LLM and call state<br/>GPT-4.1 on Bolna]
   L --> T[Text to speech<br/>Sarvam bulbul:v3]
   T --> C
