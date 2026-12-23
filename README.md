@@ -39,7 +39,7 @@ flowchart TD
 |---|---|
 | [prompts/system-prompt.md](prompts/system-prompt.md) | The agent's full system prompt |
 | [tools/](tools) | Four Bolna tool JSON files, class key replaced with a placeholder |
-| [evals/eval-set.csv](evals/eval-set.csv) | 20 test cases with expected tool calls and prohibited actions |
+| [evals/eval-set.csv](evals/eval-set.csv) | 21 test cases with expected tool calls and prohibited actions |
 | [evals/test-log.csv](evals/test-log.csv) | Results of real calls and chats |
 | [evals/api-check.csv](evals/api-check.csv) | Mock API checks. These test the API, not the voice agent |
 | [docs/](docs) | Setup, business case, requirements and submission checklists |

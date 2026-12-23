@@ -216,7 +216,7 @@ table(s, .6, 3.4, 7.2, [2.5, 1.1, 2.5, 1.1], rows, 3.0, 14)
 text(s, 8.2, 3.4, 4.5, .4, "Found and fixed", 18, True)
 issues = [[(a + ": ", True), (b, False)] for a, b in res["issues_fixed"][:3]] or ["Pending. Filled from failed tests, their fix and the retest."]
 text(s, 8.2, 3.9, 4.5, 2.5, issues, 15)
-source(s, (res["latency_method"] or "Latency will come from Bolna Call History.") + " Full log of 20 cases: evals/test-log.csv. The API checks do not test the voice agent.")
+source(s, (res["latency_method"] or "Latency will come from Bolna Call History.") + " Full log of 21 cases: evals/test-log.csv. The API checks do not test the voice agent.")
 
 # 8 Business case
 s = slide("Phase 1 could save ₹9 lakh a month at 50% containment",
