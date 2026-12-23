@@ -91,7 +91,7 @@ def check():
         sys.exit("FAILED\n" + "\n".join(errors))
     print(f"4 tools match the API contract. No secrets in {len(listed)} files.")
 
-    folder = ROOT / "one-pager"  # the submission folder is a copy, rebuilt here so it cannot drift
+    folder = ROOT / "Airtel_One_Pager"  # the submission folder is a copy, rebuilt here so it cannot drift
     folder.mkdir(exist_ok=True)
     for source, name in (("docs/one-pager.md", "README.md"), ("prompts/system-prompt.md", "system-prompt.md"),
                          ("evals/test-log.csv", "test-log.csv"), *((f"tools/{n}.json", f"{n}.json") for n in CONTRACT)):

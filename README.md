@@ -43,7 +43,7 @@ flowchart TD
 | [evals/test-log.csv](evals/test-log.csv) | Results of real calls and chats |
 | [evals/api-check.csv](evals/api-check.csv) | Mock API checks. These test the API, not the voice agent |
 | [docs/](docs) | Setup, business case, requirements and submission checklists |
-| [one-pager/](one-pager) | Prompt, tool JSON, test log and one-page note together |
+| [Airtel_One_Pager/](Airtel_One_Pager) | Prompt, tool JSON, test log and one-page note together |
 | [pitch/](pitch) | Pitch deck and the script that builds it |
 | [index.html](index.html) | Web-call page for GitHub Pages |
 
