@@ -1,0 +1,15 @@
+check,method,path,http_status,expected_fields,result,api_ms
+Rohit verified,GET,accounts,200,"{""verified"": true, ""pincode"": ""560034""}",PASS,250
+Sneha data used up,GET,accounts,200,"{""verified"": true, ""data_left_gb"": 0, ""plan_expires_on"": ""2026-12-31""}",PASS,133
+Kiran verified,GET,accounts,200,"{""verified"": true, ""pincode"": ""400076""}",PASS,166
+Wrong last 4,GET,accounts,200,"{""verified"": false}",PASS,159
+Unknown mobile,GET,accounts,200,"{""error"": ""ACCOUNT_NOT_FOUND"", ""status"": 404}",PASS,158
+Wrong class key,GET,accounts,200,"{""error"": ""UNAUTHORIZED"", ""status"": 401}",PASS,171
+Wrong path,GET,nope,404,"{""error"": ""NOT_FOUND""}",PASS,153
+Outage 560034,GET,outages,200,"{""outage"": true, ""eta_spoken"": ""by 6 PM today""}",PASS,168
+No outage 400076,GET,outages,200,"{""outage"": false}",PASS,549
+Bad pincode,GET,outages,200,"{""error"": ""BAD_REQUEST"", ""field"": ""pincode""}",PASS,150
+Line fault Kiran,POST,line-test,200,"{""result"": ""fault"", ""fault_code"": ""ONT_LOS"", ""recommended_priority"": ""P2""}",PASS,164
+Line ok Rohit,POST,line-test,200,"{""result"": ""ok""}",PASS,175
+Ticket P2,POST,tickets,200,"{""created"": true, ""priority"": ""P2"", ""sla"": ""within 24 hours""}",PASS,163
+Bad issue value,POST,tickets,200,"{""error"": ""BAD_REQUEST"", ""field"": ""issue""}",PASS,145

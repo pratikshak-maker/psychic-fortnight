@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet support voice agent (student demo)</title>
+<style>
+  body{font:17px/1.5 system-ui,sans-serif;max-width:40rem;margin:3rem auto;padding:0 1.25rem;color:#1d1d1f}
+  h1{font-size:1.7rem;line-height:1.2} table{border-collapse:collapse;width:100%;margin:1rem 0}
+  td,th{text-align:left;padding:.5rem .6rem;border-bottom:1px solid #ddd} .note{color:#555;font-size:.95rem}
+</style>
+</head>
+<body>
+<h1>Talk to the internet support voice agent</h1>
+<p>Press the call button, allow the microphone, and say your internet is not working.</p>
+<!-- Replace both values. public-key is Bolna's web widget key (pk_...), made for page HTML. Never put the personal API key (bn-...) here. -->
+<bolna-widget agent-id="YOUR_AGENT_ID" public-key="pk_YOUR_WIDGET_KEY" variant="card" heading="Call support" subheading="English or Hindi" color="#C8102E"></bolna-widget>
+<h2>Mock accounts to try</h2>
+<table>
+<tr><th>Mobile</th><th>Last 4</th><th>What happens</th></tr>
+<tr><td>91000 00204</td><td>3388</td><td>Line fault, self-fix, ticket</td></tr>
+<tr><td>91000 00201</td><td>4821</td><td>Area outage</td></tr>
+<tr><td>91000 00202</td><td>1137</td><td>Data used up</td></tr>
+</table>
+<p class="note">Student project by Pratiksha Kudtarkar, Mesa School of Business. Mock API and mock data. Not affiliated with or endorsed by Airtel. Do not say real phone or account numbers.</p>
+<script src="https://cdn.jsdelivr.net/gh/bolna-ai/web-call@v3.2.0/dist/bolna-widget.min.js" async></script>
+</body>
+</html>

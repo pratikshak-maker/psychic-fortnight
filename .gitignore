@@ -1,0 +1,8 @@
+# Real keys and ready-to-paste tool files live here. Never commit.
+private/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+~$*
