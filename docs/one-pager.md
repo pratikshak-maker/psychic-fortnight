@@ -16,10 +16,12 @@ Pratiksha Kudtarkar, Section B. Mock API and mock data.
 | Reply delay, median | 1930 ms, over 35 turns in 4 live calls |
 | Reply delay, worst | 9697 ms |
 | Mock API checks | 14 of 14 passed (API only, not the voice agent) |
-| Cost per AI call | Rs 16.56, estimate: 3 minutes at Rs 5.52 |
-| Cost per test call, measured | About $0.20 in Bolna Call History, higher than the estimate above |
+| Cost per AI call | Rs 18.8, measured: average $0.204 over 6 voice calls of 168 seconds, at Rs 92 per $ |
+| Voice calls that got past the mobile number | 2 of 6 |
+| Tool calls with correct parameters | 14 of 19. All 5 errors were in verify_account |
+| Tickets raised only after a clear yes | 2 of 2 |
 | Cost per human call | Rs 49, estimate |
-| Phase 1 saving | Rs 9.2 lakh a month, estimate at 50% containment |
-| Break-even | About 39% containment |
+| Phase 1 saving | Rs 5.6 lakh a month, projected at 50% containment |
+| Break-even | About 43% containment |
 
 **Limits.** Consent and call order are enforced by the prompt, not the API. The agent does not transfer calls: the instructor said on 23 December that a transfer is not required.

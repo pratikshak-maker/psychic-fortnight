@@ -1,8 +1,23 @@
 {
   "web_call_link": "https://pratikshak-maker.github.io/psychic-fortnight/",
   "recording_link": "",
-  "latency_median_ms": null,
-  "latency_worst_ms": null,
-  "latency_method": "",
-  "issues_fixed": []
+  "voice_calls": 6,
+  "chats": 3,
+  "voice_calls_verified": 2,
+  "avg_voice_call_seconds": 168,
+  "latency_median_ms": 1930,
+  "latency_worst_ms": 9697,
+  "latency_turns": 35,
+  "latency_calls": 4,
+  "tool_calls_correct": 14,
+  "tool_calls_total": 19,
+  "tickets_after_yes": 2,
+  "tickets_total": 2,
+  "ai_cost_usd_per_call": 0.204,
+  "inr_per_usd": 92,
+  "issues_fixed": [
+    ["Dropped a zero", "sent 9 of 10 digits (T08). Number now goes digit by digit. Not retested."],
+    ["Made up account digits", "used 0204 after a “yes” (T07). Now waits for the caller. Not retested."],
+    ["Talked over the caller", "changed speech to text to Flux. The loop did not return in the next 4 calls."]
+  ]
 }
