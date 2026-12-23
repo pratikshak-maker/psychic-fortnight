@@ -38,8 +38,13 @@ def class_key():
 def bolna_key():
     """Personal key from the clipboard (--clipboard) or a hidden prompt. Never saved or printed."""
     if "--clipboard" in sys.argv:
-        key = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
-                             capture_output=True, text=True).stdout.strip()
+        print("Waiting for your key. Copy the bn- key in Bolna now (up to 5 minutes)...", flush=True)
+        key, deadline = "", time.monotonic() + 300
+        while not re.fullmatch(r"bn-\w+", key) and time.monotonic() < deadline:
+            time.sleep(1)
+            key = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+                                 capture_output=True, text=True).stdout.strip()
+        print("Key found. Contacting Bolna..." if key.startswith("bn-") else "No key was copied.", flush=True)
     else:
         key = getpass.getpass("Personal Bolna key (hidden, not saved): ").strip()
     if not re.fullmatch(r"bn-\w+", key):
