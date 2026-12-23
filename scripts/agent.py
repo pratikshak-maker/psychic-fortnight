@@ -3,12 +3,13 @@
   python scripts/agent.py check                      validate tool JSON, scan for secrets, write private/ copies
   python scripts/agent.py api                        call the mock API for every branch, write evals/api-check.csv
   python scripts/agent.py deploy                     create or update the Bolna agent
-  python scripts/agent.py calls                      latency and cost of real calls, write evals/call-metrics.csv
+  python scripts/agent.py calls                      save real calls to private/, write evals/call-metrics.csv
 
 deploy and calls ask for your personal Bolna key in the terminal. It is never saved or printed.
 If pasting does not work there, copy the key and add --clipboard to the command.
 """
 import csv, getpass, json, re, shutil, statistics, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -199,6 +200,15 @@ def deploy():
     print(f"Agent {'updated' if code == 200 else 'created'}. Agent ID: {agent_id}")
 
 
+# These four gaps in a row run from the caller going silent to the agent's voice starting.
+REPLY_STEPS = ("asr_end_to_user_end_ms", "llm_start_to_asr_end_ms", "tts_start_to_llm_start_ms", "agent_speech_to_tts_start_ms")
+
+
+def reply_delays(turns):
+    """Milliseconds from the end of the caller's speech to the agent speaking, for turns with every step measured."""
+    return [round(sum(t[k] for k in REPLY_STEPS)) for t in turns or [] if all(t.get(k) is not None for k in REPLY_STEPS)]
+
+
 def calls():
     id_file = PRIVATE / "agent_id.txt"
     agent_id = id_file.read_text().strip() if id_file.exists() else input("Agent ID: ").strip()
@@ -206,22 +216,26 @@ def calls():
     code, result = request(f"{BOLNA}/{agent_id}/executions?page_size=50&page_number=1", key=key)
     if code != 200:
         sys.exit(f"Bolna refused: HTTP {code} {result}")
-    rows, first_audio, tokens = [], [], []
-    for e in result.get("data", []):
-        lat = e.get("latency_data") or {}
-        audio = lat.get("time_to_first_audio")
-        turns = [t["time_to_first_token"] for t in (lat.get("llm") or {}).get("turns") or [] if t.get("time_to_first_token")]
-        first_audio += [audio] if audio else []
-        tokens += turns
-        rows.append([e.get("id"), e.get("created_at"), e.get("status"), e.get("conversation_duration"), e.get("total_cost"), audio,
-                     round(statistics.median(turns), 1) if turns else "", max(turns) if turns else ""])
+    found = result.get("data", [])
+    detail = lambda e: request(f"https://api.bolna.ai/executions/{e['id']}/debug?include=execution,progression,logs", key=key)
+    with ThreadPoolExecutor(5) as pool:
+        details = list(pool.map(detail, found))
+    # Full transcripts stay in private/, which git ignores.
+    (PRIVATE / "calls.json").write_text(json.dumps([{"call": e, "debug_status": c, "debug": d} for e, (c, d) in zip(found, details)],
+                                                   indent=1, ensure_ascii=False), encoding="utf-8")
+    rows, every = [], []
+    for e, (code, d) in zip(found, details):
+        delays = reply_delays((d.get("progression") or {}).get("turns")) if code == 200 else []
+        every += delays
+        rows.append([e.get("id"), e.get("created_at"), e.get("status"), e.get("conversation_duration"), e.get("total_cost"),
+                     len(delays), round(statistics.median(delays)) if delays else "", max(delays) if delays else ""])
     with open(ROOT / "evals" / "call-metrics.csv", "w", newline="", encoding="utf-8") as f:
-        csv.writer(f).writerows([["call_id", "created_at", "status", "seconds", "bolna_total_cost", "time_to_first_audio_ms",
-                                  "llm_first_token_median_ms", "llm_first_token_worst_ms"], *rows])
-    print(f"{len(rows)} calls written to evals/call-metrics.csv")
-    for label, values in (("Time to first audio, per call", first_audio), ("LLM first token, per turn", tokens)):
-        if values:
-            print(f"{label}: median {statistics.median(values):.0f} ms, worst {max(values):.0f} ms, n={len(values)}")
+        csv.writer(f).writerows([["call_id", "created_at", "status", "seconds", "bolna_total_cost", "turns_measured",
+                                  "reply_delay_median_ms", "reply_delay_worst_ms"], *rows])
+    failed = sum(code != 200 for code, _ in details)
+    print(f"{len(found)} calls saved." + (f" {failed} had no debug data." if failed else ""))
+    if every:
+        print(f"Reply delay per turn: median {statistics.median(every):.0f} ms, worst {max(every)} ms, {len(every)} turns")
 
 
 if __name__ == "__main__":
