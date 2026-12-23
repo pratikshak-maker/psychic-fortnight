@@ -6,6 +6,7 @@
   python scripts/agent.py calls                      latency and cost of real calls, write evals/call-metrics.csv
 
 deploy and calls ask for your personal Bolna key in the terminal. It is never saved or printed.
+If pasting does not work there, copy the key and add --clipboard to the command.
 """
 import csv, getpass, json, re, shutil, statistics, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
@@ -32,6 +33,18 @@ def class_key():
     if not f.exists():
         sys.exit("Save the class key from the case study in private/class_key.txt first.")
     return f.read_text(encoding="utf-8").strip()
+
+
+def bolna_key():
+    """Personal key from the clipboard (--clipboard) or a hidden prompt. Never saved or printed."""
+    if "--clipboard" in sys.argv:
+        key = subprocess.run(["powershell", "-NoProfile", "-Command", "Get-Clipboard -Raw"],
+                             capture_output=True, text=True).stdout.strip()
+    else:
+        key = getpass.getpass("Personal Bolna key (hidden, not saved): ").strip()
+    if not re.fullmatch(r"bn-\w+", key):
+        sys.exit("That is not a Bolna key. Copy the whole key, starting with bn-, then run the command again.")
+    return key
 
 
 def load_tools():
@@ -184,7 +197,7 @@ def deploy():
         print("WARNING: no --transfer number, so any Transfer Call tool added in Agent Studio will be removed.")
     id_file = PRIVATE / "agent_id.txt"
     agent_id = id_file.read_text().strip() if id_file.exists() else None
-    key = getpass.getpass("Personal Bolna key (hidden, not saved): ").strip()
+    key = bolna_key()
     code, result = request(f"{BOLNA}/{agent_id}" if agent_id else BOLNA, "PUT" if agent_id else "POST", key, payload(transfer))
     if code >= 300:
         sys.exit(f"Bolna refused the agent: HTTP {code} {result}")
@@ -197,7 +210,7 @@ def deploy():
 def calls():
     id_file = PRIVATE / "agent_id.txt"
     agent_id = id_file.read_text().strip() if id_file.exists() else input("Agent ID: ").strip()
-    key = getpass.getpass("Personal Bolna key (hidden, not saved): ").strip()
+    key = bolna_key()
     code, result = request(f"{BOLNA}/{agent_id}/executions?page_size=50&page_number=1", key=key)
     if code != 200:
         sys.exit(f"Bolna refused: HTTP {code} {result}")
