@@ -151,7 +151,7 @@ table(s, .6, 1.65, 12.1, [2.9, 4.4, 4.8], [
     ["Finding the cause", "Checks several systems by hand", "Checks data, outage and line in a fixed order"],
     ["Hours", "Depends on shifts", "Can run day and night"],
     ["Logging a ticket", "Typed after or during the call", "Created on the call, after a clear yes"],
-    ["Complex or upset callers", "Best handled by a person", "Transfers with a two-sentence summary"]], 3.9, 16)
+    ["Complex or upset callers", "Best handled by a person", "Sums up the issue, says where to reach a person"]], 3.9, 16)
 text(s, .6, 5.85, 12.1, .8, "People keep the calls that need judgement. The agent takes verification, checks and logging.", 19, True, RED)
 
 # 4 Demo
@@ -173,12 +173,12 @@ labels = ["Verify\nmobile + last 4", "Data left?", "Check outage", "Line test\na
 top = [box(s, .6 + i * 2.07, 2.0, 1.72, 1.15, l, INK if i < 5 else GREEN, WHITE, 15, True) for i, l in enumerate(labels)]
 for a, b in zip(top, top[1:]):
     arrow(s, a, b, 3, 1)
-exits = [(0, "Fails twice", "No details shared\nOffer a human"), (1, "0 GB", "Say plan date\nOffer recharge help\nNo line test"),
+exits = [(0, "Fails twice", "No details shared\nPoint to a person"), (1, "0 GB", "Say plan date\nHow to recharge\nNo line test"),
          (2, "Outage", "Say cause and\nexpected fix time\nNo line test"), (3, "Working now", "Close the call\nNo ticket"), (4, "No or maybe", "Ask again or close\nNo ticket")]
 for i, lab, body in exits:
     b = box(s, .6 + i * 2.07, 4.1, 1.72, 1.35, body, PALE, INK, 14)
     arrow(s, top[i], b, 2, 0, lab, .6 + i * 2.07 + .93, 3.42)
-box(s, .6, 5.95, 12.07, .7, "At any point: caller asks for a human, or a tool fails twice in a row  →  two-sentence summary  →  Transfer Call", RED, WHITE, 16, True)
+box(s, .6, 5.95, 12.07, .7, "At any point: caller asks for a human, or a tool fails twice in a row  →  two-sentence summary  →  where to reach a person", RED, WHITE, 16, True)
 
 # 6 Under the hood
 s = slide("Managed parts on Bolna, with no extra server to run",
@@ -193,7 +193,7 @@ api = box(s, 3.77, 3.95, 5.77, 2.5)
 text(s, 4.0, 4.05, 5.3, .4, "Mesa mock API, four tools", 17, True)
 text(s, 4.0, 4.5, 5.3, 1.9, [[("verify_account  ", True), ("GET: mobile, last 4", False)], [("check_outage  ", True), ("GET: pincode", False)],
      [("run_line_test  ", True), ("POST: mobile", False)], [("raise_ticket  ", True), ("POST: issue, priority, summary", False)]], 15)
-human = box(s, 10.11, 3.95, 2.6, 1.3, [[("Human", True)], [("Bolna Transfer Call", False)]], RED, WHITE, 16)
+human = box(s, 10.11, 3.95, 2.6, 1.3, [[("Human support", True)], [("Told where to reach it. Live transfer comes in the pilot", False)]], RED, WHITE, 15)
 arrow(s, nodes[2], api, 2, 0); arrow(s, nodes[2], human, 2, 0)
 text(s, .6, 3.95, 2.8, 2.5, [[("Built for failures", True)], "Every tool has a filler line and returns its error reason to the agent."], 15)
 
@@ -243,9 +243,9 @@ source(s, "AI: Bolna list price ₹5.52 a minute x 3 minutes (estimate). Human: 
 # 9 Risks
 s = slide("Three risks, and what the agent does about each", "Consent and order are enforced in the prompt and tool descriptions today. Production should also enforce them on the server.")
 for i, (h, r, m, tst) in enumerate((
-        ("Unauthorised access", "Someone tries another person's number.", ["Mobile and last 4 must match first", "Two failures, then a human", "No account details before a match"], "T04, T05, T16"),
+        ("Unauthorised access", "Someone tries another person's number.", ["Mobile and last 4 must match first", "Two failures, then checks stop", "No account details before a match"], "T04, T05, T16"),
         ("Wrong diagnosis or ticket", "The agent guesses, or acts without a yes.", ["Says only what a tool returned", "Reads the summary, then waits", "“Maybe” is not a yes"], "T06, T12, T15"),
-        ("Tool failure, poor service", "A system is slow or down mid-call.", ["Filler line while a tool runs", "Honest failure line, no guessing", "Two failures in a row, then a human"], "T07, T09, T10"))):
+        ("Tool failure, poor service", "A system is slow or down mid-call.", ["Filler line while a tool runs", "Honest failure line, no guessing", "Two failures, then human support"], "T07, T09, T10"))):
     x = .6 + i * 4.1
     box(s, x, 1.65, 3.9, 4.2)
     text(s, x + .25, 1.85, 3.4, .45, h, 20, True, RED)
@@ -256,7 +256,7 @@ text(s, .6, 6.1, 12.1, .7, "Known limit: these rules sit in the prompt. Before s
 
 # 10 Pilot
 s = slide("The ask: approve a four-week pilot", "All thresholds are pilot targets, not results.", dark=True)
-for i, (w, d) in enumerate((("Week 1", "Connect test systems, staff listen to every call"), ("Week 2", "5% of Xstream Fiber “no internet” calls, one city"),
+for i, (w, d) in enumerate((("Week 1", "Connect test systems and live transfer to staff"), ("Week 2", "5% of Xstream Fiber “no internet” calls, one city"),
                             ("Week 3", "Raise to 15%, fix the top failures"), ("Week 4", "Hold at 15%, measure and decide"))):
     x = .6 + i * 3.07
     b = box(s, x, 1.65, 2.87, 1.6, "", WHITE)

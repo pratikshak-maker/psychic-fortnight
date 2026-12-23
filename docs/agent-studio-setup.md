@@ -4,9 +4,9 @@ Run `python scripts/agent.py check` first. Paste tools from `private/`, not from
 
 ## Fast way
 ```
-python scripts/agent.py deploy --transfer +91XXXXXXXXXX
+python scripts/agent.py deploy --clipboard
 ```
-Paste your Bolna key when the terminal asks. It is hidden and not saved. This sets everything below. Use only a transfer number your instructor approved. Then go to "Check".
+Copy your Bolna key first. The script reads it from the clipboard and does not save it. This sets everything below. Then go to "Check".
 
 ## By hand
 1. platform.bolna.ai, Agent Studio, new agent, name it "Airtel Internet Support".
@@ -16,13 +16,12 @@ Paste your Bolna key when the terminal asks. It is hidden and not saved. This se
 5. **Engine tab.** Endpointing 500 ms, linear delay 300 ms, interrupt after 2 words, hang up after 25 seconds of silence. The long silence limit gives the caller time to check the cable.
 6. **Call tab.** Total call timeout 480 seconds.
 7. **Tools tab.** Choose "Write manually (custom function)", paste one file from `private/`, save. Repeat for all four.
-8. **Tools tab, Add Transfer Call.** Destination: the approved number with +91. Description: "Transfer the caller to a human. Use when the caller asks for a human or supervisor, accepts your offer of a human, fails verification twice, or a tool fails twice in a row. Say the two-sentence summary first."
-9. Save.
+8. Save.
 
 ## Check
 1. Chat with agent: run T01, T02, T03 and T06. Open Call History and check each tool's parameters.
 2. Web Call: run T01 again by voice.
-3. Call the agent by phone for T07. Transfer on web calls is not documented.
+3. Run T07 and check the agent does not promise a transfer.
 
 ## Public web-call link
 1. Bolna, Developers, Web widget. Create a key. Allowed domain: `<your-github-username>.github.io`. Raise the call limits enough for grading.

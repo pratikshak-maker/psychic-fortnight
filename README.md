@@ -15,14 +15,13 @@ flowchart LR
   L --> T[Text to speech<br/>Sarvam bulbul:v3]
   T --> C
   L <--> A[Mesa mock API<br/>4 tools]
-  L --> H[Bolna Transfer Call<br/>human]
 ```
 
 ```mermaid
 flowchart TD
-  V[verify_account] -->|fails twice| H[Offer a human]
+  V[verify_account] -->|fails twice| H[No details shared<br/>point to human support]
   V -->|verified| D{Data left?}
-  D -->|0 GB| R[Say data used and plan date<br/>offer a human]
+  D -->|0 GB| R[Say data used and plan date<br/>how to recharge]
   D -->|yes| O[check_outage]
   O -->|outage| E[Say cause and expected fix time]
   O -->|no outage| L[run_line_test]
@@ -55,12 +54,11 @@ flowchart TD
 | check_outage | GET /telecom/outages: pincode | Verified and data left is above 0 |
 | run_line_test | POST /telecom/line-test: mobile | No outage and still not working |
 | raise_ticket | POST /telecom/tickets: mobile, issue, priority, summary | After a clear yes to the summary |
-| Transfer Call | Built into Bolna | Human requested, two failed verifications or two tool failures |
 
 ## Setup
 1. Save the class key in `private/class_key.txt`. Git ignores that folder.
 2. Run `python scripts/agent.py check`. It validates the tools, scans for keys and writes ready-to-paste tools to `private/`.
-3. Follow [docs/agent-studio-setup.md](docs/agent-studio-setup.md), or run `python scripts/agent.py deploy --transfer +91XXXXXXXXXX`. The script asks for your Bolna key and does not save it.
+3. Follow [docs/agent-studio-setup.md](docs/agent-studio-setup.md), or run `python scripts/agent.py deploy --clipboard` with your Bolna key copied. The script does not save it.
 
 Needs Python 3.10 or later. The deck also needs `pip install python-pptx`.
 
@@ -74,12 +72,13 @@ Needs Python 3.10 or later. The deck also needs `pip install python-pptx`.
 - No line test during an outage or when data is used up.
 - No ticket without a clear yes to the exact summary. "Maybe" is not a yes.
 - One ticket per problem. Repeating the ID never creates another.
-- Two tool failures in a row lead to a human, and nothing is guessed.
+- Two tool failures in a row end the checks. The agent says where to reach a person and guesses nothing.
+- The agent never promises a transfer or callback.
 - Every tool sends `X-Mesa-Soft-Errors: 1`, so the agent can read the reason for a failure.
 
 ## Known limitations
 - These rules live in the prompt and tool descriptions. The mock API does not enforce consent or verification order, so a production version should enforce both on the server.
-- Bolna's documentation covers Transfer Call for phone calls and does not say whether it works on web calls.
+- No live transfer. The instructor said on 23 December that it is not required. The agent gives a two-sentence summary and points to the official app or website. A real rollout should add Bolna Transfer Call.
 - The mock API saves nothing and has no slow or HTTP 500 record. Failures are tested with a wrong key on a copy of the agent.
 - With a wrong path, the API still returns HTTP 404 even with the soft-errors header.
 - Language is set to English in speech to text. Hindi switching is test T17.

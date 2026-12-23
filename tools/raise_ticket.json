@@ -1,6 +1,6 @@
 {
   "name": "raise_ticket",
-  "description": "Call this only after you read the ticket summary to the verified caller and their very next reply was a clear yes. Use it when the problem is not solved after the outage check, line test and self-fix, or when the caller asks for a ticket. Do not call it if the caller said no, maybe or nothing, if they asked for a human, or if a ticket was already raised in this call.",
+  "description": "Call this only after you read the ticket summary to the verified caller and their very next reply was a clear yes. Use it when the problem is not solved after the outage check, line test and self-fix, or when the caller asks for a ticket. Do not call it if the caller said no, maybe or nothing, or if a ticket was already raised in this call.",
   "pre_call_message": "I am raising a ticket for our technical team now.",
   "parameters": {
     "type": "object",

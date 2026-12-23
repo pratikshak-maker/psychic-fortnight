@@ -2,7 +2,7 @@
 
   python scripts/agent.py check                      validate tool JSON, scan for secrets, write private/ copies
   python scripts/agent.py api                        call the mock API for every branch, write evals/api-check.csv
-  python scripts/agent.py deploy [--transfer +91..]  create or update the Bolna agent
+  python scripts/agent.py deploy                     create or update the Bolna agent
   python scripts/agent.py calls                      latency and cost of real calls, write evals/call-metrics.csv
 
 deploy and calls ask for your personal Bolna key in the terminal. It is never saved or printed.
@@ -25,7 +25,7 @@ CONTRACT = {
 WELCOME = ("Hello, thank you for calling Airtel Internet Support. I'm your virtual assistant. "
            "May I have your registered mobile number, please?")
 HANGUP = ("End the call only if the assistant has already said goodbye and the caller has nothing more to ask. "
-          "Never end it while a question, a tool call or a transfer is open.")
+          "Never end it while a question or a tool call is open.")
 
 
 def class_key():
@@ -149,22 +149,12 @@ def api():
         sys.exit(1)
 
 
-def payload(transfer):
+def payload():
     tools, params = [], {}
     for t in load_tools():
         t["value"]["api_token"] = f"Bearer {class_key()}"
         params[t["name"]] = t.pop("value")
         tools.append(t)
-    if transfer:
-        tools.append({"key": "transfer_call", "name": "transfer_call",
-                      "description": ("Transfer the caller to a human. Use when the caller asks for a human or supervisor, accepts "
-                                      "your offer of a human, fails verification twice, or a tool fails twice in a row. Say the "
-                                      "two-sentence summary first. Do not use it for ordinary questions."),
-                      "pre_call_message": "I am connecting you to a support executive now. Please stay on the line.",
-                      "parameters": {"type": "object", "required": ["call_sid"],
-                                     "properties": {"call_sid": {"type": "string", "description": "unique call id"}}}})
-        params["transfer_call"] = {"url": None, "method": "POST", "headers": {},
-                                   "param": {"call_sid": "%(call_sid)s", "call_transfer_number": transfer}}
     phone = {"provider": "plivo", "format": "wav"}
     return {
         "agent_config": {
@@ -190,15 +180,10 @@ def payload(transfer):
 
 
 def deploy():
-    transfer = sys.argv[sys.argv.index("--transfer") + 1] if "--transfer" in sys.argv else None
-    if transfer and not re.fullmatch(r"\+\d{10,15}", transfer):
-        sys.exit("Give the transfer number in international format, for example +91 and 10 digits, with no spaces.")
-    if not transfer:
-        print("WARNING: no --transfer number, so any Transfer Call tool added in Agent Studio will be removed.")
     id_file = PRIVATE / "agent_id.txt"
     agent_id = id_file.read_text().strip() if id_file.exists() else None
     key = bolna_key()
-    code, result = request(f"{BOLNA}/{agent_id}" if agent_id else BOLNA, "PUT" if agent_id else "POST", key, payload(transfer))
+    code, result = request(f"{BOLNA}/{agent_id}" if agent_id else BOLNA, "PUT" if agent_id else "POST", key, payload())
     if code >= 300:
         sys.exit(f"Bolna refused the agent: HTTP {code} {result}")
     if not agent_id:
