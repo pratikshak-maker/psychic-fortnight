@@ -24,10 +24,10 @@ Copy your Bolna key first. The script reads it from the clipboard and does not s
 3. Run T07 and check the agent does not promise a transfer.
 
 ## Public web-call link
-1. Bolna, Developers, Web widget. Create a key. Allowed domain: `<your-github-username>.github.io`. Raise the call limits enough for grading.
+1. Bolna, Developers, Web widget. Create a key. Allowed domain: `pratikshak-maker.github.io`. Raise the call limits enough for grading.
 2. Put the agent ID and the `pk_` key in `index.html`. The `pk_` key is made for web pages. Never use the `bn-` key there.
 3. GitHub repo, Settings, Pages, deploy from branch `main`, folder `/ (root)`.
-4. Open `https://<your-github-username>.github.io/airtel-voice-ai/` in a private window and finish one call.
+4. Open `https://pratikshak-maker.github.io/psychic-fortnight/` in a private window and finish one call.
 
 ## Failure test copy (T10)
 Duplicate the agent, change `api_token` in its verify_account tool to `Bearer wrong-key`, and call the copy. Never edit the submission agent.
