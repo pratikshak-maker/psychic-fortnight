@@ -13,7 +13,7 @@ Copy your Bolna key first. The script reads it from the clipboard and does not s
 2. **Agent tab.** Welcome message: "Hello, thank you for calling Airtel Internet Support. I'm your virtual assistant. May I have your registered mobile number, please?" Prompt: paste all of `prompts/system-prompt.md`.
 3. **LLM tab.** OpenAI, gpt-4.1, temperature 0.1, max tokens 200. Do not choose gpt-4.1-mini: Bolna says it stops working on 31 December 2026.
 4. **Audio tab.** Speech to text: Sarvam saaras:v4, English. Voice: Sarvam bulbul:v3, Ritu.
-5. **Engine tab.** Endpointing 500 ms, linear delay 300 ms, interrupt after 2 words, hang up after 25 seconds of silence. The long silence limit gives the caller time to check the cable.
+5. **Engine tab.** Endpointing 900 ms, linear delay 500 ms, interrupt after 2 words, hang up after 25 seconds of silence. The long silence limit gives the caller time to check the cable.
 6. **Call tab.** Total call timeout 480 seconds.
 7. **Tools tab.** Choose "Write manually (custom function)", paste one file from `private/`, save. Repeat for all four.
 8. Save.
@@ -36,6 +36,6 @@ Duplicate the agent, change `api_token` in its verify_account tool to `Bearer wr
 | Problem | Change |
 |---|---|
 | Hindi is transcribed badly (T17) | Set speech-to-text language to Hindi, then rerun T01, T08 and T17 |
-| Agent cuts callers off while they say digits | Endpointing 700 |
+| Agent cuts callers off while they say digits | Raise endpointing by 200 ms at a time, from 900 |
 | Replies feel slow | Try gpt-5.4-mini, temperature 1, reasoning effort none. Rerun T01, T06 and T15 before keeping it |
 | Agent speaks before the tool returns | Check the pre-call message is set and shorten it |
