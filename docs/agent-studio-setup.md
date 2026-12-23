@@ -14,7 +14,7 @@ Copy your Bolna key first. The script reads it from the clipboard and does not s
 3. **LLM tab.** OpenAI, gpt-4.1, temperature 0.1, max tokens 200. Do not choose gpt-4.1-mini: Bolna says it stops working on 31 December 2026.
 4. **Audio tab.** Speech to text: Deepgram Flux (Multilingual), English, EndOfTurn threshold 0.9, EndOfTurn timeout 2 s, Eager EndOfTurn off. Voice: Sarvam bulbul:v3, Ritu.
 5. **Engine tab.** Linear delay 500 ms, interrupt after 2 words, hang up after 25 seconds of silence. The long silence limit gives the caller time to check the cable.
-6. **Call tab.** Total call timeout 480 seconds.
+6. **Call tab.** Total call timeout 360 seconds.
 7. **Tools tab.** Choose "Write manually (custom function)", paste one file from `private/`, save. Repeat for all four.
 8. Save.
 

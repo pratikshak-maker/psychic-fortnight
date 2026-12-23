@@ -2,7 +2,7 @@
 
   python scripts/agent.py check                      validate tool JSON, scan for secrets, write private/ copies
   python scripts/agent.py api                        call the mock API for every branch, write evals/api-check.csv
-  python scripts/agent.py deploy                     create or update the Bolna agent
+  python scripts/agent.py deploy                     create or update the Bolna agent, then run calls
   python scripts/agent.py calls                      save real calls to private/, write evals/call-metrics.csv
 
 deploy and calls ask for your personal Bolna key in the terminal. It is never saved or printed.
@@ -25,8 +25,8 @@ CONTRACT = {
 }
 WELCOME = ("Hello, thank you for calling Airtel Internet Support. I'm your virtual assistant. "
            "Please tell me your registered 10-digit mobile number.")
-HANGUP = ("End the call only if the assistant has already said goodbye and the caller has nothing more to ask. "
-          "Never end it while a question or a tool call is open.")
+HANGUP = ("End the call only if the assistant has already said its closing line, which starts with 'Thank you for calling Airtel "
+          "customer service', and the caller has nothing more to ask. Never end it while a question or a tool call is open.")
 
 
 def class_key():
@@ -75,8 +75,9 @@ def check():
         }
         errors += [f"{t['name']}: wrong {name}" for name, ok in rules.items() if not ok]
     prompt = (ROOT / "prompts" / "system-prompt.md").read_text(encoding="utf-8")
-    if "{" in prompt:
-        errors.append("system prompt: curly braces are read as variables by Bolna")
+    unknown = set(re.findall(r"\{(.*?)\}", prompt)) - {"current_time", "timezone"}
+    if unknown:
+        errors.append(f"system prompt: Bolna does not fill these variables: {unknown}")
 
     # Everything git would publish: tracked files plus untracked files that are not ignored.
     listed = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=ROOT,
@@ -179,7 +180,7 @@ def payload():
                                     "provider_config": {"voice": "Ritu", "voice_id": "ritu", "model": "bulbul:v3", "language": "en"}},
                     "input": phone, "output": phone,
                     "api_tools": {"tools": tools, "tools_params": params}},
-                "task_config": {"call_terminate": 480, "incremental_delay": 500, "hangup_after_silence": 25,
+                "task_config": {"call_terminate": 360, "incremental_delay": 500, "hangup_after_silence": 25,
                                 "check_if_user_online": True, "trigger_user_online_message_after": 12,
                                 "check_user_online_message": "Are you still there?",
                                 "number_of_words_for_interruption": 2,
@@ -198,6 +199,7 @@ def deploy():
         agent_id = result["agent_id"]
         id_file.write_text(agent_id)
     print(f"Agent {'updated' if code == 200 else 'created'}. Agent ID: {agent_id}")
+    save_calls(agent_id, key)
 
 
 # These four gaps in a row run from the caller going silent to the agent's voice starting.
@@ -211,8 +213,10 @@ def reply_delays(turns):
 
 def calls():
     id_file = PRIVATE / "agent_id.txt"
-    agent_id = id_file.read_text().strip() if id_file.exists() else input("Agent ID: ").strip()
-    key = bolna_key()
+    save_calls(id_file.read_text().strip() if id_file.exists() else input("Agent ID: ").strip(), bolna_key())
+
+
+def save_calls(agent_id, key):
     code, result = request(f"{BOLNA}/{agent_id}/executions?page_size=50&page_number=1", key=key)
     if code != 200:
         sys.exit(f"Bolna refused: HTTP {code} {result}")
